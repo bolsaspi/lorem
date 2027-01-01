@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lorem ipsum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#0B0F14; --surface:#161D26; --surface-hi:#1F2935; --line:#2A3542;
+  --ink:#F2F6FA; --ink-dim:#8494A6;
+  --c1:#FF5A5A; --c2:#FFA83D; --c3:#4FD8AC; --c4:#56ABFF; --c5:#B889FF; --c6:#FFD84D;
+  --pad-x: calc(5.5vw + env(safe-area-inset-left, 0px));
+  --pad-y: calc(5vh + env(safe-area-inset-top, 0px));
+  box-sizing:border-box;
+}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Barlow","Helvetica Neue",Arial,sans-serif;
+  font-size:clamp(15px,1.15vw,20px);overflow-x:hidden;-webkit-text-size-adjust:100%}
+.wrap{padding:var(--pad-y) var(--pad-x) calc(var(--pad-y) + 6vh);max-width:2200px;margin:0 auto}
+
+header{display:flex;align-items:baseline;justify-content:space-between;gap:1.5rem;
+  flex-wrap:wrap;padding-bottom:1.4em;border-bottom:1px solid var(--line);margin-bottom:2.2em}
+.brand{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:700;
+  font-size:clamp(1.9rem,3.4vw,3.1rem);letter-spacing:-0.01em;line-height:1;margin:0}
+.brand .on{color:var(--c1)}
+.meta{display:flex;align-items:baseline;gap:1.4em;color:var(--ink-dim)}
+#clock{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:600;
+  font-size:clamp(1.5rem,2.6vw,2.4rem);color:var(--ink);font-variant-numeric:tabular-nums;line-height:1}
+.hint{font-size:0.95em;max-width:36ch;line-height:1.45}
+
+section{margin-bottom:2.6em}
+h2{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:600;
+  font-size:clamp(1.15rem,1.7vw,1.6rem);color:var(--ink-dim);margin:0 0 0.7em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0.85rem}
+
+.tile{position:relative;display:flex;align-items:center;gap:0.85em;background:var(--surface);
+  border:2px solid transparent;border-radius:10px;padding:0.95em 1em 0.95em 0.75em;
+  cursor:pointer;text-align:left;color:inherit;font:inherit;overflow:hidden;
+  transition:background .12s linear, transform .12s ease-out}
+.tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;
+  background:var(--accent);transition:width .12s ease-out}
+.num{flex:none;width:2.1em;font-family:"Barlow Condensed",Arial,sans-serif;font-weight:700;
+  font-size:1.7em;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums;text-align:right}
+.name{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:600;font-size:1.45em;line-height:1.1}
+.sub{display:block;font-family:"Barlow",Arial,sans-serif;font-weight:400;font-size:0.6em;
+  letter-spacing:0.02em;color:var(--ink-dim);margin-top:0.25em}
+.tile:focus{outline:none}
+.tile:focus-visible,.tile.on{background:var(--surface-hi);border-color:#FFFFFF;transform:scale(1.035);z-index:2}
+.tile.on::before{width:9px}
+.tile.on .sub{color:#C6D2DF}
+
+#player{position:fixed;inset:0;background:#000;display:none;z-index:50}
+#player.open{display:block}
+#frameHost{position:absolute;inset:0}
+#frameHost iframe,#frameHost video{width:100%;height:100%;border:0;display:block;background:#000}
+#frameHost video{object-fit:contain}
+
+/* captura las teclas del control para que Atrás siempre funcione */
+#shield{position:absolute;inset:0;z-index:3;background:transparent;border:0;padding:0;cursor:pointer}
+#shield:focus{outline:none}
+#shield.off{display:none}
+
+#tuning{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:0.6em;background:#000;color:var(--ink-dim);
+  font-family:"Barlow Condensed",Arial,sans-serif;font-size:clamp(1.2rem,2.2vw,1.9rem);pointer-events:none}
+#tuning .dot{width:0.5em;height:0.5em;border-radius:50%;background:var(--c1);animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.tile{transition:none}#tuning .dot{animation:none;opacity:.8}#bar{transition:none}}
+
+#fallback{position:absolute;inset:0;z-index:6;display:none;flex-direction:column;align-items:center;
+  justify-content:center;gap:1.1em;background:#000;text-align:center;padding:2em}
+#fallback.show{display:flex}
+#fallback p{margin:0;max-width:32ch;color:var(--ink-dim);font-size:clamp(1rem,1.5vw,1.3rem);line-height:1.55}
+#fbName{display:block;font-family:"Barlow Condensed",Arial,sans-serif;font-weight:600;
+  font-size:clamp(1.5rem,2.8vw,2.3rem);color:var(--ink);margin-bottom:.2em}
+.fbRow{display:flex;gap:.8em;flex-wrap:wrap;justify-content:center}
+.btn{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:700;
+  font-size:clamp(1.05rem,1.8vw,1.5rem);color:#0B0F14;background:var(--c2);
+  border:3px solid transparent;border-radius:8px;padding:.45em 1.2em;cursor:pointer;text-decoration:none}
+.btn.alt{background:var(--surface-hi);color:var(--ink)}
+.btn:focus{outline:none;border-color:#fff;transform:scale(1.05)}
+
+#bar{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:1em;
+  padding:calc(0.8em + 4vh + env(safe-area-inset-top,0px)) calc(1.6em + 4vw) 1.6em;
+  background:linear-gradient(to bottom,rgba(0,0,0,.9),rgba(0,0,0,0));
+  font-family:"Barlow Condensed",Arial,sans-serif;transition:opacity .25s ease;pointer-events:none}
+#bar.hide{opacity:0}
+#bar .btn{pointer-events:auto}
+#barNum{font-weight:700;font-size:clamp(1.5rem,2.8vw,2.4rem);line-height:1;color:var(--c2);font-variant-numeric:tabular-nums}
+#barName{font-weight:600;font-size:clamp(1.25rem,2.2vw,2rem);line-height:1}
+#barSrc{font-family:"Barlow",Arial,sans-serif;font-size:clamp(.75rem,1vw,.95rem);
+  color:#0B0F14;background:var(--c3);border-radius:99px;padding:.25em .9em;font-weight:600;white-space:nowrap}
+#barRight{margin-left:auto;display:flex;align-items:center;gap:.7em}
+
+#chips{position:absolute;top:calc(1em + 4vh + env(safe-area-inset-top,0px));left:calc(1.2em + 4vw);
+  z-index:8;display:none;align-items:center;gap:.5em}
+#player.open #chips{display:flex}
+#chips button{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:700;
+  font-size:clamp(1.05rem,1.8vw,1.5rem);line-height:1;color:#fff;
+  background:rgba(8,12,17,.72);border:3px solid rgba(255,255,255,.35);
+  border-radius:99px;padding:.45em 1.1em;cursor:pointer;opacity:.78;
+  pointer-events:auto;transition:opacity .15s linear}
+#chips button.chip{padding:.4em .85em;min-width:2.4em}
+#chips button.wide{min-width:7em;font-variant-numeric:tabular-nums;cursor:default;opacity:.6}
+#chips button:hover,#chips button:focus{opacity:1;border-color:#fff;outline:none;transform:scale(1.06)}
+#chips button:disabled{transform:none}
+#toast{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);z-index:5;
+  background:rgba(8,12,17,.92);border:1px solid var(--line);border-radius:8px;
+  padding:.5em 1.1em;font-family:"Barlow",Arial,sans-serif;font-size:clamp(.9rem,1.3vw,1.1rem);
+  color:var(--ink);display:none}
+#toast.show{display:block}
+
+#dial{position:fixed;top:calc(6vh + env(safe-area-inset-top,0px));right:4vw;z-index:60;display:none;
+  background:rgba(8,12,17,.94);border:2px solid var(--c2);border-radius:10px;padding:.3em .75em;
+  font-family:"Barlow Condensed",Arial,sans-serif;font-weight:700;
+  font-size:clamp(2.4rem,5vw,4rem);line-height:1.1;color:var(--c2);font-variant-numeric:tabular-nums}
+#dial.show{display:block}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1 class="brand">TV Chile <span class="on">en vivo</span></h1>
+    <div class="meta">
+      <span id="clock">--:--</span>
+      <span class="hint">Flechas para moverte, OK para entrar. Dentro de un canal: arriba y abajo cambian de canal, izquierda y derecha cambian de fuente.</span>
+    </div>
+  </header>
+  <main id="main"></main>
+</div>
+
+<div id="player" role="dialog" aria-modal="true" aria-label="Reproductor">
+  <div id="frameHost"></div>
+  <button id="shield" type="button" aria-label="Control del reproductor"></button>
+  <div id="tuning"><span class="dot"></span><span id="tuningMsg">Sintonizando…</span></div>
+  <div id="fallback">
+    <p><span id="fbName"></span>Ninguna fuente respondió.</p>
+    <div class="fbRow">
+      <button class="btn" id="fbRetry" type="button">Reintentar</button>
+      <button class="btn alt" id="fbBack" type="button">Volver a la grilla</button>
+      <a class="btn alt" id="fbYT" href="#" target="_blank" rel="noopener">Abrir en YouTube</a>
+    </div>
+    <p>Puede que el canal no esté transmitiendo, o que su reproductor no permita verse fuera de su sitio.</p>
+  </div>
+  <div id="bar">
+    <span id="barNum"></span>
+    <span id="barName"></span>
+    <span id="barSrc"></span>
+    <span id="barRight">
+      <button class="btn alt" id="btnSrc" type="button">Otra fuente</button>
+      <button class="btn" id="btnBack" type="button">Volver</button>
+    </span>
+  </div>
+  <div id="chips">
+    <button id="backChip" type="button">← Volver</button>
+    <button id="prevChip" class="chip" type="button" aria-label="Canal anterior">‹</button>
+    <button id="chNow" class="chip wide" type="button" disabled></button>
+    <button id="nextChip" class="chip" type="button" aria-label="Canal siguiente">›</button>
+  </div>
+  <div id="toast"></div>
+</div>
+
+<div id="dial" aria-live="polite"></div>
+
+<script>
+const A = ['--c1','--c2','--c3','--c4','--c5','--c6'];
+const emb = u => ({ k:'emb', u });
+const hls = u => ({ k:'hls', u });
+const yt  = id => ({ k:'yt', u:id });
+
+const SECTIONS = [
+  { title:'Noticias de Chile', items:[
+    ['24 Horas','TVN',[emb('https://mdstrm.com/live-stream/57d1a22064f5d85712b20dab'), hls('https://mdstrm.com/live-stream-playlist/689ba606ecfe7915e1f8f741.m3u8'), yt('UCTXNz3gjAypWp3EhlIATEJQ')]],
+    ['T13','Canal 13',[emb('https://rudo.video/live/t13'), hls('https://redirector.rudo.video/hls-video/10b92cafdf3646cbc1e727f3dc76863621a327fd/t13/t13.smil/playlist.m3u8'), yt('UCsRnhjcUCR78Q3Ud6OXCTNg')]],
+    ['CHV Noticias','Chilevisión',[emb('https://rudo.video/live/chvn'), hls('https://mdstrm.com/live-stream-playlist/6491ced935a5833c47dd7f41.m3u8'), yt('UCRsUoZYC1ULUspipMRnMhwg')]],
+    ['CNN Chile','Noticias 24/7',[emb('https://rudo.video/live/cnn'), hls('https://redirector.rudo.video/hls-video/339f69c6122f6d8f4574732c235f09b7683e31a5/cnn/cnn.smil/playlist.m3u8'), yt('UCpOAcjJNAp0Y0fhznRrXIJQ')]],
+    ['Meganoticias','Mega',[emb('https://rudo.video/live/mega'), hls('https://pantera1-100gb-cl-movistar.dps.live/mega/mega.smil/playlist.m3u8'), yt('UCkccyEbqhhM3uKOI6Shm-4Q')]],
+    ['La Tercera','Prensa',[yt('UCEQ_IiWGNvyvwSF3Sd-aQFA')]],
+    ['El Mostrador','Prensa',[yt('UCAOZvFm0xSBcom35r6-mcEA')]]
+  ]},
+  { title:'Canales abiertos', items:[
+    ['TVN','Señal abierta',[emb('https://mdstrm.com/live-stream/555c9a91eb4886825b07ee7b'), hls('https://mdstrm.com/live-stream-playlist-v/555c9a91eb4886825b07ee7b.m3u8'), yt('UCaVaCaiG6qRzDiJDuEGKOhQ')]],
+    ['Mega','Señal abierta',[emb('https://rudo.video/live/mega'), hls('https://unlimited1-cl-isp.dps.live/mega/mega.smil/playlist.m3u8'), yt('UCEpId-jtRABuZyX6D2z6FZQ')]],
+    ['Chilevisión','Señal abierta',[hls('https://redirector.rudo.video/hls-video/10b92cafdf3646cbc1e727f3dc76863621a327fd/chv/chv.smil/playlist.m3u8'), yt('UC8EdTmyUaFIfZvVttJ9lgIA')]],
+    ['Canal 13','Señal abierta',[emb('https://rudo.video/live/c13'), yt('UCd4D3LfXC_9MY2zSv_3gMgw')]],
+    ['TV+','Señal abierta',[emb('https://mdstrm.com/live-stream/5c0e8b19e4c87f3f2d3e6a59'), yt('UCZnboDa_k5jxFCGp6jVhpUQ')]],
+    ['NTV','Cultural, TVN',[emb('https://mdstrm.com/live-stream/5aaabe9e2c56420918184c6d'), yt('UC-qGzxz4cJjbWCdYndyO1gg')]],
+    ['UCV TV','Valparaíso',[emb('https://rudo.video/live/ucvtv2'), hls('https://unlimited2-cl-isp.dps.live/ucvtv2/ucvtv2.smil/playlist.m3u8'), yt('UCn7_t2xpkPIqOCaOwhPnDIA')]],
+    ['Zona Latina','Música',[yt('UC1mxPedvfMZCw48brknNg3g')]],
+    ['Vía X','Música',[yt('UCdxumXNz0uUt_h9POWtR8pQ')]]
+  ]},
+  { title:'Noticias internacionales en español', items:[
+    ['France 24','Español',[yt('UCUdOoVWuWmgo1wByzcsyKDQ')]],
+    ['DW','Español',[yt('UCT4Jg8h03dD0iN3Pb5L0PMA')]],
+    ['Euronews','Español',[yt('UCyoGb3SMlTlB8CLGVH4c8Rw')]],
+    ['RTVE Noticias','España',[yt('UC7QZIf0dta-XPXsp9Hv4dTw')]],
+    ['CNN en Español','Internacional',[yt('UC_lEiu6917IJz03TnntWUaQ')]],
+    ['NTN24','Latinoamérica',[yt('UCEJs1fTF3KszRJGxJY14VrA')]],
+    ['Noticias Caracol','Colombia',[yt('UC2Xq2PK-got3Rtz9ZJ32hLQ')]],
+    ['Milenio','México',[yt('UCFxHplbcoJK9m70c4VyTIxg')]],
+    ['teleSUR','Latinoamérica',[yt('UCZSdNK_ZmMQcLTz-obKr-Dw')]],
+    ['El Tiempo','Colombia',[yt('UCe5-b0fCK3eQCpwS6MT0aNw')]]
+  ]}
+];
+
+const main = document.getElementById('main');
+const channels = [];
+let n = 0;
+for (const sec of SECTIONS) {
+  const s = document.createElement('section');
+  const h = document.createElement('h2'); h.textContent = sec.title;
+  const g = document.createElement('div'); g.className = 'grid';
+  for (const [name, sub, sources] of sec.items) {
+    n++;
+    const ch = { n, name, sub, sources };
+    const b = document.createElement('button');
+    b.className = 'tile'; b.type = 'button';
+    b.style.setProperty('--accent', `var(${A[(n-1) % A.length]})`);
+    b.innerHTML = `<span class="num">${n}</span><span class="name">${name}<span class="sub">${sub}</span></span>`;
+    b.addEventListener('click', () => open(ch));
+    b.addEventListener('focus', () => setCurrent(b));
+    ch.el = b; channels.push(ch); g.append(b);
+  }
+  s.append(h, g); main.append(s);
+}
+
+const tiles = channels.map(c => c.el);
+let current = tiles[0];
+current.classList.add('on'); current.tabIndex = 0;
+tiles.forEach((t,i) => { if (i) t.tabIndex = -1; });
+
+function setCurrent(el){
+  if (current === el) return;
+  current.classList.remove('on'); current.tabIndex = -1;
+  current = el; current.classList.add('on'); current.tabIndex = 0;
+}
+function focusTile(el){
+  setCurrent(el); el.focus({preventScroll:true});
+  el.scrollIntoView({block:'nearest', behavior:'smooth'});
+}
+function move(dir){
+  const r = current.getBoundingClientRect();
+  const cx = r.left + r.width/2, cy = r.top + r.height/2;
+  let best = null, bestScore = Infinity;
+  for (const t of tiles){
+    if (t === current) continue;
+    const b = t.getBoundingClientRect();
+    const dx = b.left + b.width/2 - cx, dy = b.top + b.height/2 - cy;
+    let along, across;
+    if (dir==='left'){ along=-dx; across=Math.abs(dy); }
+    else if (dir==='right'){ along=dx; across=Math.abs(dy); }
+    else if (dir==='up'){ along=-dy; across=Math.abs(dx); }
+    else { along=dy; across=Math.abs(dx); }
+    if (along < 6) continue;
+    const score = across*3 + along;
+    if (score < bestScore){ bestScore = score; best = t; }
+  }
+  if (best) focusTile(best);
+}
+
+const player = document.getElementById('player');
+const host = document.getElementById('frameHost');
+const shield = document.getElementById('shield');
+const tuning = document.getElementById('tuning');
+const tuningMsg = document.getElementById('tuningMsg');
+const fallback = document.getElementById('fallback');
+const fbName = document.getElementById('fbName');
+const fbYT = document.getElementById('fbYT');
+const fbRetry = document.getElementById('fbRetry');
+const fbBack = document.getElementById('fbBack');
+const bar = document.getElementById('bar');
+const barNum = document.getElementById('barNum');
+const barName = document.getElementById('barName');
+const barSrc = document.getElementById('barSrc');
+const btnSrc = document.getElementById('btnSrc');
+const btnBack = document.getElementById('btnBack');
+const toast = document.getElementById('toast');
+const backChip = document.getElementById('backChip');
+const prevChip = document.getElementById('prevChip');
+const nextChip = document.getElementById('nextChip');
+const chNow = document.getElementById('chNow');
+
+let barTimer=null, failTimer=null, toastTimer=null, guardTimer=null;
+let active=null, srcIdx=0, hlsInst=null;
+const WAIT = 9000;
+
+function say(msg){
+  toast.textContent = msg; toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+}
+function label(s){ return s.k==='yt' ? 'YouTube' : (s.k==='hls' ? 'Señal directa' : 'Señal oficial'); }
+
+function teardown(){
+  if (hlsInst){ try{ hlsInst.destroy(); }catch(e){} hlsInst = null; }
+  host.innerHTML = '';
+}
+
+function play(ch, i, auto){
+  active = ch; srcIdx = i;
+  const s = ch.sources[i];
+  clearTimeout(failTimer);
+  fallback.classList.remove('show');
+  tuningMsg.textContent = auto ? 'Probando otra fuente…' : 'Sintonizando…';
+  tuning.style.display = 'flex';
+  teardown();
+
+  const ok = () => { clearTimeout(failTimer); tuning.style.display = 'none'; };
+
+  if (s.k === 'hls'){
+    const v = document.createElement('video');
+    v.playsInline = true; v.autoplay = true; v.controls = false;
+    host.append(v);
+    const start = () => { v.play().catch(() => { v.muted = true; v.play().catch(()=>{}); say('Sin sonido por el navegador. Pulsa OK para activarlo.'); }); };
+    if (window.Hls && window.Hls.isSupported()){
+      hlsInst = new window.Hls({ lowLatencyMode:false });
+      hlsInst.loadSource(s.u);
+      hlsInst.attachMedia(v);
+      hlsInst.on(window.Hls.Events.MANIFEST_PARSED, () => { ok(); start(); });
+      hlsInst.on(window.Hls.Events.ERROR, (_, d) => { if (d && d.fatal) nextSource(); });
+    } else if (v.canPlayType('application/vnd.apple.mpegurl')){
+      v.src = s.u;
+      v.addEventListener('loadedmetadata', () => { ok(); start(); });
+      v.addEventListener('error', nextSource);
+    } else { nextSource(); return; }
+  } else {
+    const f = document.createElement('iframe');
+    f.src = s.k === 'yt'
+      ? `https://www.youtube.com/embed/live_stream?channel=${s.u}&autoplay=1&rel=0&playsinline=1`
+      : s.u + (s.u.includes('?') ? '&' : '?') + 'autoplay=1';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.setAttribute('allowfullscreen','');
+    f.addEventListener('load', ok);
+    f.addEventListener('error', nextSource);
+    host.append(f);
+  }
+
+  barNum.textContent = ch.n;
+  barName.textContent = ch.name;
+  barSrc.textContent = ch.sources.length > 1 ? `${label(s)} · ${i+1}/${ch.sources.length}` : label(s);
+  btnSrc.style.display = ch.sources.length > 1 ? '' : 'none';
+  chNow.textContent = `${ch.n} \u00b7 ${ch.name}`;
+
+  const ytS = ch.sources.find(x => x.k === 'yt');
+  fbName.textContent = ch.name;
+  fbYT.href = ytS ? `https://www.youtube.com/channel/${ytS.u}/live` : 'https://www.youtube.com';
+  fbYT.style.display = ytS ? '' : 'none';
+
+  failTimer = setTimeout(nextSource, WAIT);
+  showBar();
+  grab();
+}
+
+function nextSource(){
+  if (!active) return;
+  if (srcIdx + 1 < active.sources.length) play(active, srcIdx + 1, true);
+  else showFallback();
+}
+function prevSource(){
+  if (!active) return;
+  play(active, (srcIdx - 1 + active.sources.length) % active.sources.length, false);
+}
+function cycleSource(){
+  if (!active) return;
+  play(active, (srcIdx + 1) % active.sources.length, false);
+}
+function showFallback(){
+  clearTimeout(failTimer);
+  tuning.style.display = 'none';
+  fallback.classList.add('show');
+  shield.classList.add('off');
+  fbRetry.focus({preventScroll:true});
+}
+
+/* --- el foco vive siempre en la página, nunca dentro del iframe --- */
+function grab(){
+  shield.classList.remove('off');
+  shield.focus({preventScroll:true});
+  clearInterval(guardTimer);
+  guardTimer = setInterval(() => {
+    if (!player.classList.contains('open')) return;
+    if (fallback.classList.contains('show')) return;
+    const a = document.activeElement;
+    if (a && (a.tagName === 'IFRAME' || a.tagName === 'VIDEO')) shield.focus({preventScroll:true});
+  }, 300);
+}
+
+function open(ch){
+  player.classList.add('open');
+  if (!(history.state && history.state.tvPlayer)){
+    try { history.pushState({tvPlayer:true}, ''); } catch(e){}
+  }
+  play(ch, 0, false);
+  try { localStorage.setItem('tvcl:last', String(ch.n)); } catch(e){}
+}
+function requestClose(){
+  if (history.state && history.state.tvPlayer){ history.back(); }
+  else close();
+}
+function close(){
+  player.classList.remove('open');
+  teardown();
+  fallback.classList.remove('show');
+  clearTimeout(failTimer); clearTimeout(barTimer); clearInterval(guardTimer);
+  toast.classList.remove('show');
+  if (active) focusTile(active.el);
+  active = null;
+}
+window.addEventListener('popstate', () => { if (player.classList.contains('open')) close(); });
+
+function showBar(){
+  bar.classList.remove('hide');
+  clearTimeout(barTimer);
+  barTimer = setTimeout(() => bar.classList.add('hide'), 4500);
+}
+
+btnBack.addEventListener('click', e => { e.stopPropagation(); requestClose(); });
+backChip.addEventListener('click', e => { e.stopPropagation(); requestClose(); });
+prevChip.addEventListener('click', e => { e.stopPropagation(); step(-1); });
+nextChip.addEventListener('click', e => { e.stopPropagation(); step(1); });
+function step(d){
+  if (!active) return;
+  let i = active.n - 1 + d;
+  if (i < 0) i = channels.length - 1;
+  if (i >= channels.length) i = 0;
+  tune(i + 1);
+  showBar();
+}
+btnSrc.addEventListener('click', e => { e.stopPropagation(); cycleSource(); });
+fbBack.addEventListener('click', requestClose);
+fbRetry.addEventListener('click', () => { if (active) play(active, 0, false); });
+shield.addEventListener('click', () => {
+  const v = host.querySelector('video');
+  if (v && v.muted){ v.muted = false; v.play().catch(()=>{}); say('Sonido activado'); }
+  showBar();
+});
+
+function tune(num){
+  const ch = channels[num-1];
+  if (!ch) return;
+  if (player.classList.contains('open')) { play(ch, 0, false); try{ localStorage.setItem('tvcl:last', String(ch.n)); }catch(e){} }
+  else focusTile(ch.el);
+}
+
+const dial = document.getElementById('dial');
+let buf='', bufTimer=null;
+function digit(d){
+  buf += d; dial.textContent = buf; dial.classList.add('show');
+  clearTimeout(bufTimer);
+  const commit = () => { const v = parseInt(buf,10); buf=''; dial.classList.remove('show'); tune(v); };
+  if (buf.length >= 2) bufTimer = setTimeout(commit, 120);
+  else if (parseInt(buf,10)*10 > channels.length) bufTimer = setTimeout(commit, 120);
+  else bufTimer = setTimeout(commit, 1300);
+}
+
+const KC = {37:'left',38:'up',39:'right',40:'down',13:'ok',32:'ok',
+  27:'back',8:'back',166:'chup',167:'chdown',33:'chup',34:'chdown',
+  427:'chup',428:'chdown',461:'back',10009:'back'};
+const KN = {ArrowLeft:'left',Left:'left',ArrowRight:'right',Right:'right',
+  ArrowUp:'up',Up:'up',ArrowDown:'down',Down:'down',
+  Enter:'ok',' ':'ok',Spacebar:'ok',Select:'ok',
+  Escape:'back',Esc:'back',Backspace:'back',BrowserBack:'back',
+  GoBack:'back',XF86Back:'back',Cancel:'back',Back:'back',
+  ChannelUp:'chup',ChannelDown:'chdown',PageUp:'chup',PageDown:'chdown',
+  MediaTrackNext:'chup',MediaTrackPrevious:'chdown'};
+
+function act(e){
+  if (KN[e.key] !== undefined) return KN[e.key];
+  if (KC[e.keyCode] !== undefined) return KC[e.keyCode];
+  return null;
+}
+function num(e){
+  if (e.key >= '0' && e.key <= '9') return e.key;
+  if (e.keyCode >= 48 && e.keyCode <= 57) return String(e.keyCode - 48);
+  if (e.keyCode >= 96 && e.keyCode <= 105) return String(e.keyCode - 96);
+  return null;
+}
+
+function onKey(e){
+  const d = num(e);
+  if (d !== null){ e.preventDefault(); digit(d); return; }
+  const a = act(e);
+
+  if (player.classList.contains('open')){
+    if (a === 'back'){ e.preventDefault(); requestClose(); return; }
+    if (fallback.classList.contains('show')) return;
+    if (a === 'up' || a === 'chup'){ e.preventDefault(); step(-1); return; }
+    if (a === 'down' || a === 'chdown'){ e.preventDefault(); step(1); return; }
+    if (a === 'right'){ e.preventDefault(); showBar(); cycleSource(); return; }
+    if (a === 'left'){ e.preventDefault(); showBar(); prevSource(); return; }
+    if (a === 'ok'){
+      e.preventDefault();
+      const v = host.querySelector('video');
+      if (v && v.muted){ v.muted = false; v.play().catch(()=>{}); say('Sonido activado'); }
+      showBar(); return;
+    }
+    showBar();
+    return;
+  }
+
+  if (a === 'left'){ e.preventDefault(); move('left'); }
+  else if (a === 'right'){ e.preventDefault(); move('right'); }
+  else if (a === 'up' || a === 'chup'){ e.preventDefault(); move('up'); }
+  else if (a === 'down' || a === 'chdown'){ e.preventDefault(); move('down'); }
+  else if (a === 'ok'){ e.preventDefault(); open(channels[tiles.indexOf(current)]); }
+}
+let lastKey = 0;
+function onKeyOnce(e){
+  const now = Date.now();
+  if (e.__tv || (now - lastKey < 40 && e.keyCode === lastCode)) return;
+  e.__tv = true; lastKey = now; lastCode = e.keyCode;
+  onKey(e);
+}
+let lastCode = -1;
+document.addEventListener('keydown', onKeyOnce, true);
+
+function tick(){
+  const d = new Date();
+  document.getElementById('clock').textContent =
+    String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+tick(); setInterval(tick, 20000);
+
+try {
+  const last = parseInt(localStorage.getItem('tvcl:last'), 10);
+  if (last && channels[last-1]) setCurrent(channels[last-1].el);
+} catch(e){}
+current.focus({preventScroll:true});
+</script>
+</body>
+</html>
+<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="fe9c363f-3f32-429f-bb18-ced749b7f4eb" data-app-host="app.netlify.com" data-account-tier="free"></script>

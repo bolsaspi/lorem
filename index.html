@@ -575,7 +575,8 @@ function render(sections){
       b.addEventListener('focus', () => setCurrent(b));
       ch.el = b; channels.push(ch); tiles.push(b); g.append(b);
     }
-    s.append(h, g); main.append(s);
+    if (norm(sec.title) === 'canales') s.append(g); else s.append(h, g);
+    main.append(s);
   }
   let last = 0;
   try { last = parseInt(localStorage.getItem('tvcl:last'), 10); } catch(e){}

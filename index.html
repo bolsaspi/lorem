@@ -200,6 +200,12 @@ function focusTile(el){
 }
 function move(dir){
   if (!current) return;
+  // izquierda/derecha siguen la numeración, pasando de fila y de categoría
+  if (dir==='left' || dir==='right'){
+    const next = tiles[tiles.indexOf(current) + (dir==='right' ? 1 : -1)];
+    if (next) focusTile(next);
+    return;
+  }
   const r = current.getBoundingClientRect();
   const cx = r.left + r.width/2, cy = r.top + r.height/2;
   let best = null, bestScore = Infinity;

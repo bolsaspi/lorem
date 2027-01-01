@@ -93,12 +93,10 @@ h2{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:600;
   background:linear-gradient(to bottom,rgba(0,0,0,.9),rgba(0,0,0,0));
   font-family:"Barlow Condensed",Arial,sans-serif;transition:opacity .25s ease;pointer-events:none}
 #bar.hide{opacity:0}
-#bar .btn{pointer-events:auto}
 #barNum{font-weight:700;font-size:clamp(1.5rem,2.8vw,2.4rem);line-height:1;color:var(--c2);font-variant-numeric:tabular-nums}
 #barName{font-weight:600;font-size:clamp(1.25rem,2.2vw,2rem);line-height:1}
 #barSrc{font-family:"Barlow",Arial,sans-serif;font-size:clamp(.75rem,1vw,.95rem);
   color:#0B0F14;background:var(--c3);border-radius:99px;padding:.25em .9em;font-weight:600;white-space:nowrap}
-#barRight{margin-left:auto;display:flex;align-items:center;gap:.7em}
 
 #chips{position:absolute;top:calc(1em + 4vh + env(safe-area-inset-top,0px));left:calc(1.2em + 4vw);
   z-index:8;display:none;align-items:center;gap:.5em}
@@ -155,10 +153,6 @@ h2{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:600;
     <span id="barNum"></span>
     <span id="barName"></span>
     <span id="barSrc"></span>
-    <span id="barRight">
-      <button class="btn alt" id="btnSrc" type="button">Otra fuente</button>
-      <button class="btn" id="btnBack" type="button">Volver</button>
-    </span>
   </div>
   <div id="chips">
     <button id="backChip" type="button">← Volver</button>
@@ -225,8 +219,6 @@ const bar = document.getElementById('bar');
 const barNum = document.getElementById('barNum');
 const barName = document.getElementById('barName');
 const barSrc = document.getElementById('barSrc');
-const btnSrc = document.getElementById('btnSrc');
-const btnBack = document.getElementById('btnBack');
 const toast = document.getElementById('toast');
 const backChip = document.getElementById('backChip');
 const prevChip = document.getElementById('prevChip');
@@ -291,7 +283,6 @@ function play(ch, i, auto){
   barNum.textContent = ch.n;
   barName.textContent = ch.name;
   barSrc.textContent = ch.sources.length > 1 ? `${label(s)} · ${i+1}/${ch.sources.length}` : label(s);
-  btnSrc.style.display = ch.sources.length > 1 ? '' : 'none';
   chNow.textContent = `${ch.n} \u00b7 ${ch.name}`;
 
   const ytS = ch.sources.find(x => x.k === 'yt');
@@ -367,7 +358,6 @@ function showBar(){
   barTimer = setTimeout(() => bar.classList.add('hide'), 4500);
 }
 
-btnBack.addEventListener('click', e => { e.stopPropagation(); requestClose(); });
 backChip.addEventListener('click', e => { e.stopPropagation(); requestClose(); });
 prevChip.addEventListener('click', e => { e.stopPropagation(); step(-1); });
 nextChip.addEventListener('click', e => { e.stopPropagation(); step(1); });
@@ -379,7 +369,6 @@ function step(d){
   tune(i + 1);
   showBar();
 }
-btnSrc.addEventListener('click', e => { e.stopPropagation(); cycleSource(); });
 fbBack.addEventListener('click', requestClose);
 fbRetry.addEventListener('click', () => { if (active) play(active, 0, false); });
 shield.addEventListener('click', () => {
@@ -436,7 +425,21 @@ function onKey(e){
 
   if (player.classList.contains('open')){
     if (a === 'back'){ e.preventDefault(); requestClose(); return; }
-    if (fallback.classList.contains('show')) return;
+    if (fallback.classList.contains('show')){
+      const btns = [fbRetry, fbBack, fbYT].filter(b => b.style.display !== 'none');
+      const i = btns.indexOf(document.activeElement);
+      const d = (a === 'left' || a === 'up') ? -1 : (a === 'right' || a === 'down') ? 1 : 0;
+      if (d){
+        e.preventDefault();
+        btns[i < 0 ? 0 : (i + d + btns.length) % btns.length].focus({preventScroll:true});
+      } else if (a === 'ok'){
+        e.preventDefault();
+        (btns[i] || fbRetry).click();
+      } else if (a === 'chup' || a === 'chdown'){
+        e.preventDefault(); step(a === 'chup' ? -1 : 1);
+      }
+      return;
+    }
     if (a === 'up' || a === 'chup'){ e.preventDefault(); step(-1); return; }
     if (a === 'down' || a === 'chdown'){ e.preventDefault(); step(1); return; }
     if (a === 'right'){ e.preventDefault(); showBar(); cycleSource(); return; }

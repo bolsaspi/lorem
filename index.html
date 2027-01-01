@@ -464,6 +464,7 @@ function onKey(e){
     }
     if (a === 'up' || a === 'chup'){ e.preventDefault(); step(-1); return; }
     if (a === 'down' || a === 'chdown'){ e.preventDefault(); step(1); return; }
+    if ((a === 'left' || a === 'right') && active && active.sources.length < 2){ e.preventDefault(); return; }
     if (a === 'right'){ e.preventDefault(); showBar(); cycleSource(); return; }
     if (a === 'left'){ e.preventDefault(); showBar(); prevSource(); return; }
     if (a === 'ok'){

@@ -126,6 +126,13 @@ h2{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:600;
 #chips button.wide{display:inline-flex;align-items:center;justify-content:center}
 #chips .count{flex:none;padding:0 .45em}
 
+/* aviso del canal: grande, un poco sobre el centro, se oculta solo */
+#bar{display:none}
+#player #chips{top:36%;left:50%;transform:translate(-50%,-50%);width:max-content;max-width:90vw;
+  pointer-events:none;transition:opacity .4s ease}
+#player #chips.hide,#player #fallback.show ~ #chips{opacity:0}
+#chips button.wide{font-size:clamp(2rem,4.5vw,4rem);opacity:1;pointer-events:none;text-align:center}
+
 #dial{position:fixed;top:calc(6vh + env(safe-area-inset-top,0px));right:4vw;z-index:60;display:none;
   background:rgba(8,12,17,.94);border:2px solid var(--c2);border-radius:10px;padding:.3em .75em;
   font-family:"Barlow Condensed",Arial,sans-serif;font-weight:700;
@@ -165,7 +172,6 @@ h2{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:600;
     <span id="barSrc"></span>
   </div>
   <div id="chips">
-    <button id="backChip" type="button">← Volver</button>
     <button id="chNow" class="chip wide" type="button" disabled></button>
   </div>
   <div id="toast"></div>
@@ -228,7 +234,6 @@ const barNum = document.getElementById('barNum');
 const barName = document.getElementById('barName');
 const barSrc = document.getElementById('barSrc');
 const toast = document.getElementById('toast');
-const backChip = document.getElementById('backChip');
 const chNow = document.getElementById('chNow');
 
 let barTimer=null, failTimer=null, toastTimer=null, guardTimer=null;
@@ -371,11 +376,11 @@ window.addEventListener('popstate', () => { if (player.classList.contains('open'
 
 function showBar(){
   bar.classList.remove('hide');
+  chNow.parentElement.classList.remove('hide');
   clearTimeout(barTimer);
-  barTimer = setTimeout(() => bar.classList.add('hide'), 4500);
+  barTimer = setTimeout(() => { bar.classList.add('hide'); chNow.parentElement.classList.add('hide'); }, 4000);
 }
 
-backChip.addEventListener('click', e => { e.stopPropagation(); requestClose(); });
 function step(d){
   if (!active) return;
   let i = active.n - 1 + d;

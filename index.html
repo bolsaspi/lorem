@@ -33,8 +33,7 @@ header{display:flex;align-items:baseline;justify-content:space-between;gap:1.5re
 .brand .on{color:var(--c1)}
 .meta{display:flex;align-items:baseline;gap:1.4em;color:var(--ink-dim)}
 #clock{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:600;
-  font-size:clamp(1.5rem,2.6vw,2.4rem);color:var(--ink);font-variant-numeric:tabular-nums;line-height:1}
-.hint{font-size:0.95em;max-width:36ch;line-height:1.45}
+  font-size:clamp(2.6rem,5vw,4.8rem);color:var(--ink);font-variant-numeric:tabular-nums;line-height:1}
 
 section{margin-bottom:2.6em}
 h2{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:600;
@@ -133,6 +132,8 @@ h2{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:600;
 #player #chips.hide,#player #fallback.show ~ #chips{opacity:0}
 #chips button.wide{font-size:clamp(2rem,4.5vw,4rem);opacity:1;pointer-events:none;text-align:center}
 
+#chips .pre{color:var(--ink-dim);margin-right:.3em}
+
 #dial{position:fixed;top:calc(6vh + env(safe-area-inset-top,0px));right:4vw;z-index:60;display:none;
   background:rgba(8,12,17,.94);border:2px solid var(--c2);border-radius:10px;padding:.3em .75em;
   font-family:"Barlow Condensed",Arial,sans-serif;font-weight:700;
@@ -147,7 +148,6 @@ h2{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:600;
     <h1 class="brand">TV Chile <span class="on">en vivo</span></h1>
     <div class="meta">
       <span id="clock">--:--</span>
-      <span class="hint">Flechas para moverte, OK para entrar. Dentro de un canal: arriba y abajo cambian de canal, izquierda y derecha cambian de fuente.</span>
     </div>
   </header>
   <main id="main"></main>
@@ -302,7 +302,10 @@ function play(ch, i, auto){
   barNum.textContent = ch.n;
   barName.textContent = ch.name;
   barSrc.textContent = ch.sources.length > 1 ? `${label(s)} · ${i+1}/${ch.sources.length}` : label(s);
-  chNow.textContent = `${ch.n} \u00b7 ${ch.name}`;
+  chNow.textContent = ch.name;
+  const pre = document.createElement('span');
+  pre.className = 'pre'; pre.textContent = `${ch.n} \u00b7`;
+  chNow.prepend(pre);
   addCount(chNow, ch);
   const pos = chNow.querySelector('.count');
   if (pos){ pos.textContent = `${i+1}/${ch.sources.length}`; pos.title = `Fuente ${i+1} de ${ch.sources.length}`; }

@@ -116,6 +116,9 @@ h2{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:600;
   color:var(--ink);display:none}
 #toast.show{display:block}
 
+.count{display:inline-flex;align-items:center;justify-content:center;min-width:1.5em;height:1.5em;
+  margin-left:.45em;border:1px solid currentColor;border-radius:99px;font-size:.65em;line-height:1;vertical-align:middle}
+
 #dial{position:fixed;top:calc(6vh + env(safe-area-inset-top,0px));right:4vw;z-index:60;display:none;
   background:rgba(8,12,17,.94);border:2px solid var(--c2);border-radius:10px;padding:.3em .75em;
   font-family:"Barlow Condensed",Arial,sans-serif;font-weight:700;
@@ -156,9 +159,7 @@ h2{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:600;
   </div>
   <div id="chips">
     <button id="backChip" type="button">← Volver</button>
-    <button id="prevChip" class="chip" type="button" aria-label="Canal anterior">‹</button>
     <button id="chNow" class="chip wide" type="button" disabled></button>
-    <button id="nextChip" class="chip" type="button" aria-label="Canal siguiente">›</button>
   </div>
   <div id="toast"></div>
 </div>
@@ -221,8 +222,6 @@ const barName = document.getElementById('barName');
 const barSrc = document.getElementById('barSrc');
 const toast = document.getElementById('toast');
 const backChip = document.getElementById('backChip');
-const prevChip = document.getElementById('prevChip');
-const nextChip = document.getElementById('nextChip');
 const chNow = document.getElementById('chNow');
 
 let barTimer=null, failTimer=null, toastTimer=null, guardTimer=null;
@@ -235,6 +234,14 @@ function say(msg){
   toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
 }
 function label(s){ return s.k==='yt' ? 'YouTube' : (s.k==='hls' ? 'Señal directa' : 'Señal oficial'); }
+
+function addCount(target, ch){
+  if (ch.sources.length < 2) return;
+  const c = document.createElement('span');
+  c.className = 'count'; c.textContent = ch.sources.length;
+  c.title = `${ch.sources.length} fuentes`;
+  target.append(c);
+}
 
 function teardown(){
   if (hlsInst){ try{ hlsInst.destroy(); }catch(e){} hlsInst = null; }
@@ -284,6 +291,7 @@ function play(ch, i, auto){
   barName.textContent = ch.name;
   barSrc.textContent = ch.sources.length > 1 ? `${label(s)} · ${i+1}/${ch.sources.length}` : label(s);
   chNow.textContent = `${ch.n} \u00b7 ${ch.name}`;
+  addCount(chNow, ch);
 
   const ytS = ch.sources.find(x => x.k === 'yt');
   fbName.textContent = ch.name;
@@ -359,8 +367,6 @@ function showBar(){
 }
 
 backChip.addEventListener('click', e => { e.stopPropagation(); requestClose(); });
-prevChip.addEventListener('click', e => { e.stopPropagation(); step(-1); });
-nextChip.addEventListener('click', e => { e.stopPropagation(); step(1); });
 function step(d){
   if (!active) return;
   let i = active.n - 1 + d;
@@ -542,6 +548,9 @@ function render(sections){
       b.querySelector('.num').textContent = n;
       b.querySelector('.name').prepend(name);
       b.querySelector('.sub').textContent = sub;
+      addCount(b.querySelector('.name'), ch);
+      const c = b.querySelector('.name > .count');
+      if (c) b.querySelector('.sub').before(c);
       b.addEventListener('click', () => open(ch));
       b.addEventListener('focus', () => setCurrent(b));
       ch.el = b; channels.push(ch); tiles.push(b); g.append(b);

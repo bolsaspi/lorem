@@ -547,6 +547,11 @@ function parseTable(table){
     if (items.has(name)) items.get(name)[2].push(...sources);
     else items.set(name, [name, iSub >= 0 ? r[iSub] : '', sources]);
   }
+  // si hay categorías, los canales sin una van al final como "Otros"
+  if (secs.size > 1 && secs.has('Canales')){
+    const rest = secs.get('Canales');
+    secs.delete('Canales'); secs.set('Otros', rest);
+  }
   return [...secs].map(([title, items]) => ({ title, items:[...items.values()] }));
 }
 

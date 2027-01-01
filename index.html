@@ -441,15 +441,17 @@ function onKey(e){
     if (fallback.classList.contains('show')){
       const btns = [fbRetry, fbBack, fbYT].filter(b => b.style.display !== 'none');
       const i = btns.indexOf(document.activeElement);
-      const d = (a === 'left' || a === 'up') ? -1 : (a === 'right' || a === 'down') ? 1 : 0;
+      const d = a === 'left' ? -1 : a === 'right' ? 1 : 0;
       if (d){
         e.preventDefault();
         btns[i < 0 ? 0 : (i + d + btns.length) % btns.length].focus({preventScroll:true});
       } else if (a === 'ok'){
         e.preventDefault();
         (btns[i] || fbRetry).click();
-      } else if (a === 'chup' || a === 'chdown'){
-        e.preventDefault(); step(a === 'chup' ? -1 : 1);
+      } else if (a === 'up' || a === 'chup'){
+        e.preventDefault(); step(-1);
+      } else if (a === 'down' || a === 'chdown'){
+        e.preventDefault(); step(1);
       }
       return;
     }

@@ -119,6 +119,13 @@ h2{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:600;
 .count{display:inline-flex;align-items:center;justify-content:center;min-width:1.5em;height:1.5em;
   margin-left:.45em;border:1px solid currentColor;border-radius:99px;font-size:.65em;line-height:1;vertical-align:middle}
 
+/* nombre y contador alineados al centro, en la misma fila */
+.tile .name{flex:1;min-width:0;display:grid;grid-template-columns:auto auto 1fr;align-items:center}
+.tile .sub{grid-column:1/-1}
+.tile .count{margin-top:.1em}
+#chips button.wide{display:inline-flex;align-items:center;justify-content:center}
+#chips .count{flex:none}
+
 #dial{position:fixed;top:calc(6vh + env(safe-area-inset-top,0px));right:4vw;z-index:60;display:none;
   background:rgba(8,12,17,.94);border:2px solid var(--c2);border-radius:10px;padding:.3em .75em;
   font-family:"Barlow Condensed",Arial,sans-serif;font-weight:700;

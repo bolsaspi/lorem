@@ -177,70 +177,13 @@ const emb = u => ({ k:'emb', u });
 const hls = u => ({ k:'hls', u });
 const yt  = id => ({ k:'yt', u:id });
 
-const SECTIONS = [
-  { title:'Noticias de Chile', items:[
-    ['24 Horas','TVN',[emb('https://mdstrm.com/live-stream/57d1a22064f5d85712b20dab'), hls('https://mdstrm.com/live-stream-playlist/689ba606ecfe7915e1f8f741.m3u8'), yt('UCTXNz3gjAypWp3EhlIATEJQ')]],
-    ['T13','Canal 13',[emb('https://rudo.video/live/t13'), hls('https://redirector.rudo.video/hls-video/10b92cafdf3646cbc1e727f3dc76863621a327fd/t13/t13.smil/playlist.m3u8'), yt('UCsRnhjcUCR78Q3Ud6OXCTNg')]],
-    ['CHV Noticias','Chilevisión',[emb('https://rudo.video/live/chvn'), hls('https://mdstrm.com/live-stream-playlist/6491ced935a5833c47dd7f41.m3u8'), yt('UCRsUoZYC1ULUspipMRnMhwg')]],
-    ['CNN Chile','Noticias 24/7',[emb('https://rudo.video/live/cnn'), hls('https://redirector.rudo.video/hls-video/339f69c6122f6d8f4574732c235f09b7683e31a5/cnn/cnn.smil/playlist.m3u8'), yt('UCpOAcjJNAp0Y0fhznRrXIJQ')]],
-    ['Meganoticias','Mega',[emb('https://rudo.video/live/mega'), hls('https://pantera1-100gb-cl-movistar.dps.live/mega/mega.smil/playlist.m3u8'), yt('UCkccyEbqhhM3uKOI6Shm-4Q')]],
-    ['La Tercera','Prensa',[yt('UCEQ_IiWGNvyvwSF3Sd-aQFA')]],
-    ['El Mostrador','Prensa',[yt('UCAOZvFm0xSBcom35r6-mcEA')]]
-  ]},
-  { title:'Canales abiertos', items:[
-    ['TVN','Señal abierta',[emb('https://mdstrm.com/live-stream/555c9a91eb4886825b07ee7b'), hls('https://mdstrm.com/live-stream-playlist-v/555c9a91eb4886825b07ee7b.m3u8'), yt('UCaVaCaiG6qRzDiJDuEGKOhQ')]],
-    ['Mega','Señal abierta',[emb('https://rudo.video/live/mega'), hls('https://unlimited1-cl-isp.dps.live/mega/mega.smil/playlist.m3u8'), yt('UCEpId-jtRABuZyX6D2z6FZQ')]],
-    ['Chilevisión','Señal abierta',[hls('https://redirector.rudo.video/hls-video/10b92cafdf3646cbc1e727f3dc76863621a327fd/chv/chv.smil/playlist.m3u8'), yt('UC8EdTmyUaFIfZvVttJ9lgIA')]],
-    ['Canal 13','Señal abierta',[emb('https://rudo.video/live/c13'), yt('UCd4D3LfXC_9MY2zSv_3gMgw')]],
-    ['TV+','Señal abierta',[emb('https://mdstrm.com/live-stream/5c0e8b19e4c87f3f2d3e6a59'), yt('UCZnboDa_k5jxFCGp6jVhpUQ')]],
-    ['NTV','Cultural, TVN',[emb('https://mdstrm.com/live-stream/5aaabe9e2c56420918184c6d'), yt('UC-qGzxz4cJjbWCdYndyO1gg')]],
-    ['UCV TV','Valparaíso',[emb('https://rudo.video/live/ucvtv2'), hls('https://unlimited2-cl-isp.dps.live/ucvtv2/ucvtv2.smil/playlist.m3u8'), yt('UCn7_t2xpkPIqOCaOwhPnDIA')]],
-    ['Zona Latina','Música',[yt('UC1mxPedvfMZCw48brknNg3g')]],
-    ['Vía X','Música',[yt('UCdxumXNz0uUt_h9POWtR8pQ')]]
-  ]},
-  { title:'Noticias internacionales en español', items:[
-    ['France 24','Español',[yt('UCUdOoVWuWmgo1wByzcsyKDQ')]],
-    ['DW','Español',[yt('UCT4Jg8h03dD0iN3Pb5L0PMA')]],
-    ['Euronews','Español',[yt('UCyoGb3SMlTlB8CLGVH4c8Rw')]],
-    ['RTVE Noticias','España',[yt('UC7QZIf0dta-XPXsp9Hv4dTw')]],
-    ['CNN en Español','Internacional',[yt('UC_lEiu6917IJz03TnntWUaQ')]],
-    ['NTN24','Latinoamérica',[yt('UCEJs1fTF3KszRJGxJY14VrA')]],
-    ['Noticias Caracol','Colombia',[yt('UC2Xq2PK-got3Rtz9ZJ32hLQ')]],
-    ['Milenio','México',[yt('UCFxHplbcoJK9m70c4VyTIxg')]],
-    ['teleSUR','Latinoamérica',[yt('UCZSdNK_ZmMQcLTz-obKr-Dw')]],
-    ['El Tiempo','Colombia',[yt('UCe5-b0fCK3eQCpwS6MT0aNw')]]
-  ]}
-];
-
 const main = document.getElementById('main');
 const channels = [];
-let n = 0;
-for (const sec of SECTIONS) {
-  const s = document.createElement('section');
-  const h = document.createElement('h2'); h.textContent = sec.title;
-  const g = document.createElement('div'); g.className = 'grid';
-  for (const [name, sub, sources] of sec.items) {
-    n++;
-    const ch = { n, name, sub, sources };
-    const b = document.createElement('button');
-    b.className = 'tile'; b.type = 'button';
-    b.style.setProperty('--accent', `var(${A[(n-1) % A.length]})`);
-    b.innerHTML = `<span class="num">${n}</span><span class="name">${name}<span class="sub">${sub}</span></span>`;
-    b.addEventListener('click', () => open(ch));
-    b.addEventListener('focus', () => setCurrent(b));
-    ch.el = b; channels.push(ch); g.append(b);
-  }
-  s.append(h, g); main.append(s);
-}
-
-const tiles = channels.map(c => c.el);
-let current = tiles[0];
-current.classList.add('on'); current.tabIndex = 0;
-tiles.forEach((t,i) => { if (i) t.tabIndex = -1; });
+let tiles = [], current = null;
 
 function setCurrent(el){
   if (current === el) return;
-  current.classList.remove('on'); current.tabIndex = -1;
+  if (current){ current.classList.remove('on'); current.tabIndex = -1; }
   current = el; current.classList.add('on'); current.tabIndex = 0;
 }
 function focusTile(el){
@@ -248,6 +191,7 @@ function focusTile(el){
   el.scrollIntoView({block:'nearest', behavior:'smooth'});
 }
 function move(dir){
+  if (!current) return;
   const r = current.getBoundingClientRect();
   const cx = r.left + r.width/2, cy = r.top + r.height/2;
   let best = null, bestScore = Infinity;
@@ -511,7 +455,7 @@ function onKey(e){
   else if (a === 'right'){ e.preventDefault(); move('right'); }
   else if (a === 'up' || a === 'chup'){ e.preventDefault(); move('up'); }
   else if (a === 'down' || a === 'chdown'){ e.preventDefault(); move('down'); }
-  else if (a === 'ok'){ e.preventDefault(); open(channels[tiles.indexOf(current)]); }
+  else if (a === 'ok' && current){ e.preventDefault(); open(channels[tiles.indexOf(current)]); }
 }
 let lastKey = 0;
 function onKeyOnce(e){
@@ -530,18 +474,12 @@ function tick(){
 }
 tick(); setInterval(tick, 20000);
 
-try {
-  const last = parseInt(localStorage.getItem('tvcl:last'), 10);
-  if (last && channels[last-1]) setCurrent(channels[last-1].el);
-} catch(e){}
-current.focus({preventScroll:true});
 </script>
 <script>
 /* Carga los canales desde Google Sheets (GVIz).
-   Incluir DESPUÉS del script principal. Si la hoja falla, queda la lista de la página. */
+   Incluir DESPUÉS del script principal. Es la única fuente de canales. */
 (() => {
 const SHEET_ID = '1ALzaPbLNv3yU38K1LcsfwErOuh3ZJi-vC8u24z6KIAI';
-const CACHE = 'tvcl:sheet';
 
 const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 
@@ -585,7 +523,7 @@ function parseTable(table){
 
 function render(sections){
   main.textContent = '';
-  channels.length = 0; tiles.length = 0;
+  channels.length = 0; tiles = [];
   let n = 0;
   for (const sec of sections){
     const s = document.createElement('section');
@@ -614,17 +552,18 @@ function render(sections){
   if (!player.classList.contains('open')) current.focus({preventScroll:true});
 }
 
-// última copia buena, para mostrar algo mientras responde Google
-try {
-  const saved = JSON.parse(localStorage.getItem(CACHE));
-  if (saved && saved.length) render(saved);
-} catch(e){}
-
-function fail(msg){
-  const p = document.createElement('p');
-  p.textContent = 'No se pudo leer la hoja (' + msg + '). Se muestra la lista guardada.';
-  main.prepend(p);
+function note(msg, retry){
+  main.textContent = '';
+  const p = document.createElement('p'); p.textContent = msg; main.append(p);
+  if (retry){
+    const b = document.createElement('button');
+    b.className = 'btn'; b.type = 'button'; b.textContent = 'Reintentar';
+    b.addEventListener('click', () => location.reload());
+    main.append(b); b.focus();
+  }
 }
+const fail = msg => { clearTimeout(timer); note('No se pudo leer la hoja: ' + msg + '.', true); };
+note('Cargando canales…');
 
 window.gvizCanales = r => {
   clearTimeout(timer);
@@ -632,13 +571,13 @@ window.gvizCanales = r => {
     if (r.status === 'error') throw new Error('Google rechazó la consulta');
     const data = parseTable(r.table);
     if (!data.length) throw new Error('no hay canales con fuentes válidas');
-    try { localStorage.setItem(CACHE, JSON.stringify(data)); } catch(e){}
     render(data);
   } catch(e){ fail(e.message); }
 };
 
 const script = document.createElement('script');
 const timer = setTimeout(() => fail('sin respuesta; revisa que esté compartida por enlace'), 12000);
+script.onerror = () => fail('revisa que esté compartida por enlace');
 script.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:gvizCanales&headers=1&_=${Date.now()}`;
 document.head.append(script);
 })();
